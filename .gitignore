@@ -15,4 +15,5 @@ yarn-error.log
 /.vscode
 .DS_Store
 _ide_helper.php
-.phpstorm.meta.php*.sqlite
+.phpstorm.meta.php
+*.sqlite
