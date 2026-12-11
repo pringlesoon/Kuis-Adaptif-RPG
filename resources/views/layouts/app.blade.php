@@ -21,6 +21,7 @@
             <a href="{{ route('topik.index') }}" class="{{ request()->routeIs('topik.*') ? 'active' : '' }}">🧩 Topik</a>
             <a href="{{ route('ujian.index') }}" class="{{ request()->routeIs('ujian.*') ? 'active' : '' }}">⏱️ Ujian</a>
             <a href="{{ route('kemajuan.index') }}" class="{{ request()->routeIs('kemajuan.*') ? 'active' : '' }}">📈 Kemajuan</a>
+            <a href="{{ route('profil.index') }}" class="{{ request()->routeIs('profil.*') ? 'active' : '' }}">👤 Profil</a>
             <a href="{{ route('pengulangan.index') }}" class="{{ request()->routeIs('pengulangan.*') ? 'active' : '' }}">🔁 Pengulangan</a>
         </nav>
         @auth
@@ -42,6 +43,7 @@
                         <a href="{{ route('karakter.buat') }}">🎮 Buat Karakter</a>
                     @endif
                     <a href="{{ route('kemajuan.index') }}">📈 Kemajuan</a>
+                    <a href="{{ route('profil.index') }}">👤 Profil</a>
                     <form method="POST" action="{{ route('keluar') }}">
                         @csrf
                         <button type="submit">🚪 Keluar</button>

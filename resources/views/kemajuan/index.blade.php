@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kemajuan & Profil')
+@section('title', 'Kemajuan')
 
 @section('content')
     @php
@@ -11,24 +11,8 @@
     <div class="page-head">
         <div>
             <p class="eyebrow">Catatan perjalanan</p>
-            <h1>Kemajuan dan profil</h1>
-            <p class="sub">Pantau penguasaan materi dan tentukan topik yang perlu kamu latih lagi.</p>
-        </div>
-        <a class="btn btn-outline btn-sm" href="{{ route('karakter.ubah') }}" style="margin-top: 8px;">✏️ Ubah karakter</a>
-    </div>
-
-    <div class="card">
-        <div class="char-card">
-            <div class="avatar-box" style="background: {{ $karakter->warna_pakaian }}22;">{{ $karakter->avatar }}</div>
-            <div style="flex: 1; min-width: 0;">
-                <div class="char-name">{{ $karakter->nama }}</div>
-                <div class="char-class">{{ $karakter->nama }} · @include('partials.nama-kelas', ['kode' => $karakter->kelas])</div>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
-                    <span class="pill pill-yellow">⭐ Level {{ $level['level'] }}</span>
-                    <span class="pill pill-orange">{{ $totalXp }} XP</span>
-                    <span class="pill">🔥 {{ $progres->streak }} hari streak</span>
-                </div>
-            </div>
+            <h1>Kemajuan</h1>
+            <p class="sub">Pantau penguasaan materi dan tentukan topik yang perlu kamu latih lagi. Identitas karakter dan akun ada di halaman <a href="{{ route('profil.index') }}">Profil</a>.</p>
         </div>
     </div>
 
@@ -91,9 +75,4 @@
             </div>
         </div>
     </div>
-
-    <form method="POST" action="{{ route('keluar') }}" class="mt">
-        @csrf
-        <button type="submit" class="btn btn-danger-text btn-sm">Keluar dari akun</button>
-    </form>
 @endsection

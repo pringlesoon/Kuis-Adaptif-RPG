@@ -67,7 +67,7 @@ class CharacterController extends Controller
 
         $karakter->update($this->validasiKarakter($request));
 
-        return redirect()->route('kemajuan.index')
+        return redirect()->route('profil.index')
             ->with('sukses', 'Karakter berhasil diperbarui.');
     }
 
