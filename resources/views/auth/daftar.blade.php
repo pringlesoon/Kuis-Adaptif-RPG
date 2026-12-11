@@ -6,7 +6,7 @@
     <h2>Buat akun</h2>
     <p class="sub">Daftar dulu untuk memulai petualangan belajarmu.</p>
 
-    <form method="POST" action="{{ route('daftar') }}">
+    <form method="POST" action="{{ route('daftar') }}" novalidate>
         @csrf
 
         <div class="field">

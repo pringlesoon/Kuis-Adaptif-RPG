@@ -539,7 +539,9 @@ input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rg
     .auth-wrap { grid-template-columns: minmax(0, 1fr); margin: 24px auto; }
     .auth-side { min-height: 0; }
     .auth-side-emoji { font-size: 72px; }
-    .nav { display: none; }
+    .topbar-inner { flex-wrap: wrap; gap: 10px 16px; }
+    .nav { order: 3; width: 100%; margin: 0; overflow-x: auto; padding-bottom: 4px; }
+    .nav a { white-space: nowrap; }
     h1 { font-size: 28px; }
 }
 @media (max-width: 640px) {
@@ -549,3 +551,42 @@ input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rg
     .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .modal-actions { flex-direction: column; }
 }
+
+/* ---------- Menu akun & kode inline ---------- */
+
+.akun-menu { position: relative; margin-left: auto; }
+.akun-menu summary { list-style: none; cursor: pointer; }
+.akun-menu summary::-webkit-details-marker { display: none; }
+.akun-panah { color: var(--muted); font-size: 11px; }
+.akun-dropdown {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 60;
+    min-width: 210px; background: #fff; border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: var(--shadow); padding: 8px;
+    display: flex; flex-direction: column; gap: 2px;
+}
+.akun-dropdown a, .akun-dropdown button {
+    display: block; width: 100%; text-align: left; background: none; border: none;
+    padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 800;
+    color: var(--ink); cursor: pointer; font-family: inherit;
+}
+.akun-dropdown a:hover, .akun-dropdown button:hover {
+    background: var(--teal-pale); text-decoration: none;
+}
+.akun-dropdown form { margin: 0; }
+
+.kode-inline {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em; background: var(--orange-soft); color: var(--ink);
+    padding: 1px 6px; border-radius: 6px; white-space: nowrap;
+}
+.soal-teks .kode-inline { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- Halaman error ---------- */
+
+.error-wrap {
+    min-height: 70vh; display: flex; align-items: center; justify-content: center;
+    padding: 32px 0;
+}
+.error-card { max-width: 560px; width: 100%; text-align: center; padding: 40px 32px; }
+.error-kode { font-size: 64px; font-weight: 900; color: var(--orange); line-height: 1; }
+.error-card h1 { margin-top: 12px; }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Topic;
 use App\Services\GameService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -11,9 +12,10 @@ class HomeController extends Controller
     /** F3 — Beranda: sapaan, level & XP, progres 8 topik, streak. */
     public function index(): View
     {
-        $user = auth()->user();
+        $user = Auth::user();
         $progres = GameService::pastikanProgres($user);
-        $level = GameService::levelUntukXp($progres->total_xp);
+        $totalXp = GameService::totalXp($user);
+        $level = GameService::levelUntukXp($totalXp);
 
         $topics = Topic::withCount('questions')->orderBy('urutan')->get()->map(function (Topic $topic) use ($user) {
             $topic->persen = GameService::persenTopik($user, $topic);
@@ -39,6 +41,7 @@ class HomeController extends Controller
             'user' => $user,
             'karakter' => $user->character,
             'progres' => $progres,
+            'totalXp' => $totalXp,
             'level' => $level,
             'sapaan' => $sapaan,
             'tanggal' => now()->locale('id')->isoFormat('dddd, D MMMM YYYY'),

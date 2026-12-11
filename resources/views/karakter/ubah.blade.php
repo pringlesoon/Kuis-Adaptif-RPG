@@ -30,7 +30,7 @@
         </div>
 
         <div class="card">
-            <form method="POST" action="{{ route('karakter.perbarui') }}" id="form-karakter">
+            <form method="POST" action="{{ route('karakter.perbarui') }}" id="form-karakter" novalidate>
                 @csrf
                 @method('PUT')
 

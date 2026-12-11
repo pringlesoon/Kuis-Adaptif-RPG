@@ -33,7 +33,7 @@
                 <div class="misi-row">
                     <div>
                         <strong>{{ $item->question->topic->nama }} · {{ $item->question->namaTingkat() }}</strong>
-                        <div class="muted small" style="margin-top: 4px;">{{ \Illuminate\Support\Str::limit($item->question->pertanyaan, 100) }}</div>
+                        <div class="muted small" style="margin-top: 4px;">{!! \App\Services\GameService::teksSoalHtml($item->question->pertanyaan, 100) !!}</div>
                     </div>
                 </div>
             @endforeach

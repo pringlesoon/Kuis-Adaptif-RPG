@@ -10,7 +10,7 @@
         <div class="alert alert-galat">{{ $errors->first() }}</div>
     @endif
 
-    <form method="POST" action="{{ route('masuk') }}">
+    <form method="POST" action="{{ route('masuk') }}" novalidate>
         @csrf
 
         <div class="field">

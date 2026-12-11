@@ -27,6 +27,7 @@ class AuthController extends Controller
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
+            'password.string' => 'Kata sandi tidak valid.',
         ]);
 
         if (! Auth::attempt($kredensial, $request->boolean('ingat'))) {
@@ -55,13 +56,17 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required' => 'Nama wajib diisi.',
+            'name.string' => 'Nama tidak valid.',
             'name.min' => 'Nama minimal 3 huruf.',
+            'name.max' => 'Nama maksimal 50 huruf.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
+            'email.max' => 'Email terlalu panjang.',
             'email.unique' => 'Email ini sudah terdaftar. Silakan masuk.',
             'password.required' => 'Kata sandi wajib diisi.',
+            'password.string' => 'Kata sandi tidak valid.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok atau belum diisi.',
         ]);
 
         $user = User::create($data);

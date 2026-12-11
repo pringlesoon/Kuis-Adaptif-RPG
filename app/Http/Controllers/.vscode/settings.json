@@ -1,0 +1,4 @@
+{
+    "intelephense.files.maxSize": 5000000,
+    "intelephense.diagnostics.undefinedMethods": false
+}

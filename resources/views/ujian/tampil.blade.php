@@ -29,7 +29,7 @@
 
             <div class="card soal-card">
                 <p class="soal-instruksi">Pilih satu jawaban yang paling tepat</p>
-                <p class="soal-teks">{{ $soal->pertanyaan }}</p>
+                <p class="soal-teks">{!! \App\Services\GameService::teksSoalHtml($soal->pertanyaan) !!}</p>
 
                 <form method="POST" action="{{ route('ujian.jawab', $attempt) }}">
                     @csrf
@@ -38,7 +38,7 @@
                             @php $dipilih = ($jawaban[$soal->id]['pilihan'] ?? null) === $i; @endphp
                             <button type="submit" name="pilihan" value="{{ $i }}" class="opt" style="{{ $dipilih ? 'border-color: var(--teal); background: var(--teal-pale);' : '' }}">
                                 <span class="huruf">{{ chr(65 + $i) }}</span>
-                                <span>{{ $opsi->teks }}</span>
+                                <span>{!! \App\Services\GameService::teksSoalHtml($opsi->teks) !!}</span>
                             </button>
                         @endforeach
                     </div>
@@ -79,7 +79,7 @@
     <div class="modal-overlay" id="modal-kumpulkan" hidden>
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-judul">
             <h3 id="modal-judul">Kumpulkan jawabanmu?</h3>
-            <p class="sub">Periksa lagi sebelum mengumpulkan. Jawaban yang sudah dipilih tetap tercatat.</p>
+            <p class="sub">Jawaban yang sudah dipilih tidak bisa diubah lagi. Soal kosong dihitung salah.</p>
             <div class="modal-stats">
                 <div class="modal-stat"><b>{{ $terjawab }} dari {{ $total }}</b><span>Terjawab</span></div>
                 <div class="modal-stat"><b>{{ count($belum) }} soal</b><span>Belum dijawab</span></div>
@@ -88,7 +88,7 @@
                 <div class="modal-warn">Masih ada {{ count($belum) }} soal kosong: nomor {{ implode(', ', $belum) }}.<br>Soal yang tidak dijawab tidak mendapat nilai.</div>
             @endif
             <div class="modal-actions">
-                <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-kumpulkan').hidden = true;">Periksa kembali</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-kumpulkan').hidden = true;">Kembali</button>
                 <button type="submit" form="form-ujian" class="btn btn-dark">Ya, kumpulkan</button>
             </div>
         </div>

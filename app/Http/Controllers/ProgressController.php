@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Badge;
 use App\Models\Topic;
 use App\Services\GameService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class ProgressController extends Controller
@@ -12,9 +13,10 @@ class ProgressController extends Controller
     /** F8 — Kemajuan & profil: statistik per topik, lencana, streak. */
     public function index(): View
     {
-        $user = auth()->user();
+        $user = Auth::user();
         $progres = GameService::pastikanProgres($user);
-        $level = GameService::levelUntukXp($progres->total_xp);
+        $totalXp = GameService::totalXp($user);
+        $level = GameService::levelUntukXp($totalXp);
 
         $topics = Topic::withCount('questions')->orderBy('urutan')->get()->map(function (Topic $topic) use ($user) {
             $data = GameService::progresTopik($user, $topic);
@@ -38,6 +40,7 @@ class ProgressController extends Controller
             'user' => $user,
             'karakter' => $user->character,
             'progres' => $progres,
+            'totalXp' => $totalXp,
             'level' => $level,
             'topics' => $topics,
             'semuaLencana' => $semuaLencana,

@@ -25,7 +25,7 @@
                 <div class="char-class">{{ $karakter->nama }} · @include('partials.nama-kelas', ['kode' => $karakter->kelas])</div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
                     <span class="pill pill-yellow">⭐ Level {{ $level['level'] }}</span>
-                    <span class="pill pill-orange">{{ $progres->total_xp }} XP</span>
+                    <span class="pill pill-orange">{{ $totalXp }} XP</span>
                     <span class="pill">🔥 {{ $progres->streak }} hari streak</span>
                 </div>
             </div>

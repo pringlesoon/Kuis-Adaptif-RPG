@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attempt;
+use App\Models\Question;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class ReviewController extends Controller
@@ -11,7 +13,7 @@ class ReviewController extends Controller
     /** Daftar soal yang perlu diulang (spaced repetition). */
     public function index(): View
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $antrean = $user->reviewQueue()->with('question.topic')->get();
 
@@ -27,7 +29,7 @@ class ReviewController extends Controller
      */
     public function mulai(): RedirectResponse
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $berlangsung = Attempt::where('user_id', $user->id)
             ->where('type', 'pengulangan')
@@ -39,6 +41,10 @@ class ReviewController extends Controller
         }
 
         $daftar = $user->reviewQueue()->inRandomOrder()->limit(8)->pluck('question_id')->all();
+
+        // Soal pertama tingkat sedang, sama seperti latihan misi.
+        $tingkatDaftar = Question::whereIn('id', $daftar)->pluck('tingkat', 'id');
+        usort($daftar, fn ($a, $b) => abs(($tingkatDaftar[$a] ?? 2) - 2) <=> abs(($tingkatDaftar[$b] ?? 2) - 2));
 
         if (empty($daftar)) {
             return redirect()->route('pengulangan.index')
@@ -62,6 +68,8 @@ class ReviewController extends Controller
                 'xp' => 0,
                 'benar' => 0,
                 'salah_ids' => [],
+                'pernah_salah' => false,
+                'tingkat_terakhir' => null,
                 'jawaban' => [],
                 'feedback' => null,
                 'nyawa_dipakai_soal_ini' => false,

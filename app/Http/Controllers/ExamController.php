@@ -9,6 +9,7 @@ use App\Models\Topic;
 use App\Services\GameService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class ExamController extends Controller
@@ -16,13 +17,20 @@ class ExamController extends Controller
     /** F6 — Halaman pengantar ujian berwaktu. */
     public function index(): View
     {
-        $user = auth()->user();
+        $user = Auth::user();
         $progres = GameService::pastikanProgres($user);
 
         $berlangsung = Attempt::where('user_id', $user->id)
             ->where('type', 'ujian')
             ->where('status', 'berlangsung')
             ->first();
+
+        // Attempt lama yang komposisinya tidak satu soal per topik
+        // tidak ditawarkan untuk dilanjutkan; mulai() akan
+        // membatalkannya dan membuat ujian baru yang benar.
+        if ($berlangsung && ! $this->komposisiValid($berlangsung)) {
+            $berlangsung = null;
+        }
 
         return view('ujian.index', [
             'bank_waktu' => $progres->bank_waktu_menit,
@@ -36,27 +44,37 @@ class ExamController extends Controller
      */
     public function mulai(): RedirectResponse
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $berlangsung = Attempt::where('user_id', $user->id)
             ->where('type', 'ujian')
             ->where('status', 'berlangsung')
             ->first();
 
-        if ($berlangsung) {
+        if ($berlangsung && $this->komposisiValid($berlangsung)) {
             return redirect()->route('ujian.tampil', $berlangsung);
         }
 
+        if ($berlangsung) {
+            $berlangsung->status = 'dibatalkan';
+            $berlangsung->save();
+        }
+
+        // Tepat satu soal acak dari tiap topik (8 topik unik
+        // berdasarkan slug, 8 soal). Topik duplikat di database
+        // tidak ikut terhitung dua kali.
         $daftar = [];
-        foreach (Topic::orderBy('urutan')->get() as $topic) {
+        $topikUnik = Topic::orderBy('urutan')->get()->unique('slug')->take(8);
+        foreach ($topikUnik as $topic) {
             $qid = $topic->questions()->inRandomOrder()->value('id');
             if ($qid) {
                 $daftar[] = $qid;
             }
         }
+        $daftar = array_values(array_unique($daftar));
         shuffle($daftar);
 
-        if (count($daftar) < 8) {
+        if (count($daftar) !== 8) {
             return redirect()->route('ujian.index')
                 ->with('galat', 'Bank soal belum lengkap untuk ujian (butuh 1 soal dari tiap topik).');
         }
@@ -164,7 +182,7 @@ class ExamController extends Controller
     /** Nilai ujian, beri XP, dan periksa lencana Lulus Ujian. */
     private function selesaikan(Attempt $attempt, bool $waktuHabis): RedirectResponse
     {
-        $user = auth()->user();
+        $user = Auth::user();
         $state = $attempt->state;
         $benar = 0;
         $xp = 0;
@@ -187,7 +205,12 @@ class ExamController extends Controller
                 ReviewQueue::where('user_id', $user->id)->where('question_id', $soal->id)->delete();
             } else {
                 $salahIds[] = $qid;
-                GameService::tandaiDikuasai($user, $soal->topic_id, $soal->id, false);
+                // Hanya jawaban salah yang tercatat yang menghapus
+                // penguasaan; soal kosong tidak mengubahnya, tetapi
+                // tetap masuk antrean pengulangan.
+                if ($pilihanIdx !== null) {
+                    GameService::tandaiDikuasai($user, $soal->topic_id, $soal->id, false);
+                }
                 ReviewQueue::firstOrCreate([
                     'user_id' => $user->id,
                     'question_id' => $soal->id,
@@ -220,6 +243,18 @@ class ExamController extends Controller
         return redirect()->route('hasil.tampil', $attempt)
             ->with('lencana_baru', $lencanaBaru->pluck('id')->all())
             ->with('naik_level', $naik['naik_level'] ? $naik['level_baru'] : null);
+    }
+
+    /** Komposisi ujian valid: 8 soal dari 8 topik berbeda. */
+    private function komposisiValid(Attempt $attempt): bool
+    {
+        $ids = $attempt->state['question_ids'] ?? [];
+
+        if (count($ids) !== 8 || count(array_unique($ids)) !== 8) {
+            return false;
+        }
+
+        return Question::whereIn('id', $ids)->distinct()->count('topic_id') === 8;
     }
 
     private function pastikanMilikSendiri(Attempt $attempt): void

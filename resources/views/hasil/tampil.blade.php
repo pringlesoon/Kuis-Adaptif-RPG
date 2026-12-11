@@ -4,9 +4,6 @@
 
 @section('content')
     @php
-        $progresHasil = auth()->user()->progress;
-        $levelHasil = $progresHasil ? \App\Services\GameService::levelUntukXp($progresHasil->total_xp) : ['level' => 1, 'perlu' => 200, 'sisa' => 0, 'persen' => 0];
-        $totalXp = $progresHasil?->total_xp ?? 0;
         $tipe = $attempt->type === 'ujian' ? 'Ujian' : ($attempt->type === 'pengulangan' ? 'Pengulangan' : 'Latihan');
         $ikonTipe = $attempt->type === 'ujian' ? '⏱️' : ($attempt->type === 'pengulangan' ? '🔁' : '🧠');
     @endphp
@@ -95,7 +92,7 @@
             <p class="muted small">Soal-soal ini sudah masuk daftar pengulangan. Ulangi sampai benar-benar nempel.</p>
             <ul style="margin: 12px 0;">
                 @foreach($salah as $soal)
-                    <li>{{ $soal->topic->nama }} — {{ \Illuminate\Support\Str::limit($soal->pertanyaan, 80) }}</li>
+                    <li>{{ $soal->topic->nama }} — {!! \App\Services\GameService::teksSoalHtml($soal->pertanyaan, 80) !!}</li>
                 @endforeach
             </ul>
             <a class="btn btn-teal" href="{{ route('pengulangan.index') }}">Ulangi Soal Salah</a>

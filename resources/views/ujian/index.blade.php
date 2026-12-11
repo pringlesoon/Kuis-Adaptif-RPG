@@ -16,7 +16,7 @@
         <div class="card">
             <div style="font-size: 52px; line-height: 1.2;">📝</div>
             <h2 style="margin-top: 12px;">Siap menghadapi tantangan?</h2>
-            <p class="muted" style="margin: 0;">Ujian ini mengambil soal dari delapan topik Struktur Data. Jawaban masih dapat diubah sebelum dikumpulkan.</p>
+            <p class="muted" style="margin: 0;">Ujian ini mengambil satu soal dari tiap topik Struktur Data. Soal dijawab berurutan dan langsung tersimpan — jawaban tidak bisa diubah setelah memilih, jadi pilih dengan yakin.</p>
 
             <div class="stat-ujian">
                 <div><b>8</b><span>Jumlah soal</span></div>
@@ -55,7 +55,7 @@
             </div>
             <div class="rule-row">
                 <div class="rule-ikon">📨</div>
-                <div><div class="rule-nama">Kumpulkan jawaban</div><div class="rule-desc">Ujian dikumpulkan otomatis saat waktu habis.</div></div>
+                <div><div class="rule-nama">Kumpulkan jawaban</div><div class="rule-desc">Kamu bisa mengumpulkan lebih awal; soal yang belum dijawab dihitung salah. Saat waktu habis, ujian terkumpul otomatis.</div></div>
             </div>
         </div>
     </div>

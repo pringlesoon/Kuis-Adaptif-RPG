@@ -21,17 +21,33 @@
             <a href="{{ route('topik.index') }}" class="{{ request()->routeIs('topik.*') ? 'active' : '' }}">🧩 Topik</a>
             <a href="{{ route('ujian.index') }}" class="{{ request()->routeIs('ujian.*') ? 'active' : '' }}">⏱️ Ujian</a>
             <a href="{{ route('kemajuan.index') }}" class="{{ request()->routeIs('kemajuan.*') ? 'active' : '' }}">📈 Kemajuan</a>
+            <a href="{{ route('pengulangan.index') }}" class="{{ request()->routeIs('pengulangan.*') ? 'active' : '' }}">🔁 Pengulangan</a>
         </nav>
         @auth
             @php $pengguna = auth()->user(); @endphp
-            <span class="user-chip">
-                @if($pengguna->character)
-                    <span class="avatar-mini" style="background: {{ $pengguna->character->warna_pakaian }}33">{{ $pengguna->character->avatar }}</span>
-                    <span>{{ $pengguna->character->nama }}</span>
-                @else
-                    <span>{{ $pengguna->name }}</span>
-                @endif
-            </span>
+            <details class="akun-menu">
+                <summary class="user-chip" aria-label="Menu akun">
+                    @if($pengguna->character)
+                        <span class="avatar-mini" style="background: {{ $pengguna->character->warna_pakaian }}33">{{ $pengguna->character->avatar }}</span>
+                        <span>{{ $pengguna->character->nama }}</span>
+                    @else
+                        <span>{{ $pengguna->name }}</span>
+                    @endif
+                    <span class="akun-panah">▾</span>
+                </summary>
+                <div class="akun-dropdown">
+                    @if($pengguna->character)
+                        <a href="{{ route('karakter.ubah') }}">✏️ Ubah Karakter</a>
+                    @else
+                        <a href="{{ route('karakter.buat') }}">🎮 Buat Karakter</a>
+                    @endif
+                    <a href="{{ route('kemajuan.index') }}">📈 Kemajuan</a>
+                    <form method="POST" action="{{ route('keluar') }}">
+                        @csrf
+                        <button type="submit">🚪 Keluar</button>
+                    </form>
+                </div>
+            </details>
         @endauth
     </div>
 </header>

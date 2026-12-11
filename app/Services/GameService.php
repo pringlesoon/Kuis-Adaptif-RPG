@@ -84,17 +84,34 @@ class GameService
     }
 
     /**
-     * Tambahkan XP dan perbarui level tersimpan.
+     * Total XP pengguna — SATU sumber kebenaran: jumlah xp_earned
+     * dari semua sesi yang sudah selesai. Kolom total_xp di
+     * user_progress hanya salinan (cache) yang disinkronkan dari
+     * angka ini, jadi beranda, kemajuan, dan hasil tidak bisa
+     * berbeda angka lagi.
+     */
+    public static function totalXp(User $user): int
+    {
+        return (int) Attempt::where('user_id', $user->id)
+            ->where('status', 'selesai')
+            ->sum('xp_earned');
+    }
+
+    /**
+     * Sinkronkan total XP + level tersimpan dari totalXp().
+     * Dipanggil setelah sesi selesai (attempt sudah tersimpan
+     * berstatus selesai, jadi XP sesi ini ikut terhitung).
      *
      * @return array{level_lama:int, level_baru:int, naik_level:bool}
      */
     public static function tambahXp(User $user, int $xp): array
     {
-        $progres = self::pastikanProgres($user);
-        $levelLama = self::levelUntukXp($progres->total_xp)['level'];
+        $totalBaru = self::totalXp($user);
+        $levelLama = self::levelUntukXp(max(0, $totalBaru - $xp))['level'];
 
-        $progres->total_xp += $xp;
-        $progres->level = self::levelUntukXp($progres->total_xp)['level'];
+        $progres = self::pastikanProgres($user);
+        $progres->total_xp = $totalBaru;
+        $progres->level = self::levelUntukXp($totalBaru)['level'];
         $progres->save();
 
         $levelBaru = $progres->level;
@@ -104,6 +121,66 @@ class GameService
             'level_baru' => $levelBaru,
             'naik_level' => $levelBaru > $levelLama,
         ];
+    }
+
+    /**
+     * Render teks soal/opsi/penjelasan menjadi HTML aman.
+     *
+     * Data soal menyimpan potongan kode sebagai <code>...</code>.
+     * Semua teks di-escape dulu (anti XSS), lalu hanya pasangan
+     * tag code itu yang dihidupkan kembali sebagai elemen <code>
+     * monospace. Entitas di data (&amp;, -&gt;) dinormalkan dulu
+     * supaya tampil sebagai karakter aslinya (& dan ->).
+     *
+     * $limit membatasi panjang teks polos (untuk daftar ringkas)
+     * tanpa memotong di tengah tag/entitas.
+     */
+    public static function teksSoalHtml(?string $teks, ?int $limit = null): string
+    {
+        $teks = html_entity_decode((string) $teks, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        if ($limit !== null) {
+            $teks = self::potongTeksSoal($teks, $limit);
+        }
+
+        $aman = e($teks);
+
+        return (string) preg_replace(
+            '/&lt;code&gt;(.*?)&lt;\/code&gt;/s',
+            '<code class="kode-inline">$1</code>',
+            $aman
+        );
+    }
+
+    /** Potong teks soal per segmen agar tag <code> tidak terpotong. */
+    private static function potongTeksSoal(string $teks, int $limit): string
+    {
+        $polos = strip_tags($teks);
+
+        if (mb_strlen($polos) <= $limit) {
+            return $teks;
+        }
+
+        $sisa = $limit;
+        $hasil = '';
+        $segmen = preg_split('/(<code>.*?<\/code>)/s', $teks, -1, PREG_SPLIT_DELIM_CAPTURE);
+
+        foreach ($segmen as $bagian) {
+            if ($sisa <= 0) {
+                break;
+            }
+
+            if (str_starts_with($bagian, '<code>')) {
+                $isi = strip_tags($bagian);
+                $hasil .= '<code>'.mb_substr($isi, 0, $sisa).'</code>';
+                $sisa -= mb_strlen($isi);
+            } else {
+                $hasil .= mb_substr($bagian, 0, $sisa);
+                $sisa -= mb_strlen($bagian);
+            }
+        }
+
+        return rtrim($hasil).'…';
     }
 
     /** Perbarui streak harian (beruntun bila kemarin juga aktif). */
@@ -207,18 +284,42 @@ class GameService
         return in_array($nomorMisi - 1, $data['misi_selesai'] ?? [], true);
     }
 
-    /** Persen penguasaan topik (soal dikuasai / total soal). */
+    /**
+     * Persen penguasaan topik: 50% dari penyelesaian misi
+     * (misi_selesai / 3) + 50% dari soal unik yang dikuasai
+     * (mastered / total soal unik di bank topik ini).
+     *
+     * Soal dihitung unik berdasarkan teks pertanyaan, jadi
+     * duplikat hasil seeder yang dijalankan dua kali tidak
+     * mengecilkan persen. Mastered hanya berisi soal yang
+     * benar-benar pernah dijawab benar (lihat tandaiDikuasai),
+     * jadi topik yang belum pernah dijawab tetap 0%.
+     *
+     * Contoh: misi 1 selesai dengan 8 dari 10 soal benar
+     * = 50% x 1/3 + 50% x 8/30 = 17% + 13% = 30%.
+     */
     public static function persenTopik(User $user, Topic $topic): int
     {
-        $total = $topic->questions()->count();
+        $data = self::progresTopik($user, $topic);
+        $misiSelesai = min(3, count(array_unique($data['misi_selesai'] ?? [])));
+        $komponenMisi = $misiSelesai / 3 * 50;
 
-        if ($total === 0) {
-            return 0;
+        $soalTopik = $topic->questions()->get(['id', 'pertanyaan']);
+        $totalUnik = $soalTopik->unique('pertanyaan')->count();
+
+        if ($totalUnik === 0) {
+            return (int) round($komponenMisi);
         }
 
-        $dikuasai = count(self::progresTopik($user, $topic)['mastered'] ?? []);
+        $masteredIds = array_map('intval', $data['mastered'] ?? []);
+        $dikuasaiUnik = $soalTopik
+            ->whereIn('id', $masteredIds)
+            ->unique('pertanyaan')
+            ->count();
 
-        return (int) round($dikuasai / $total * 100);
+        $komponenSoal = $dikuasaiUnik / $totalUnik * 50;
+
+        return min(100, (int) round($komponenMisi + $komponenSoal));
     }
 
     /** Jumlah topik yang pernah dicoba pengguna (punya attempt). */
@@ -285,7 +386,7 @@ class GameService
         $beri('pengulangan-bersih', (bool) ($konteks['pengulangan_bersih'] ?? false));
 
         // Naik Level 3: mencapai Level 3.
-        $beri('level-3', self::levelUntukXp(self::pastikanProgres($user)->total_xp)['level'] >= 3);
+        $beri('level-3', self::levelUntukXp(self::totalXp($user))['level'] >= 3);
 
         // Streak 7: belajar 7 hari beruntun.
         $beri('streak-7', self::pastikanProgres($user)->streak >= 7);

@@ -27,7 +27,7 @@
                 <div class="char-name">{{ $karakter->nama }}<span class="lvl-badge">⭐ Level {{ $level['level'] }}</span></div>
                 <div class="char-class">@include('partials.nama-kelas', ['kode' => $karakter->kelas]) · Petualang Struktur Data</div>
                 <div class="bar-track" style="margin-top: 10px;"><div class="bar-fill xp" style="width: {{ $level['persen'] }}%"></div></div>
-                <div class="bar-label"><span>{{ $level['sisa'] }} / {{ $level['perlu'] }} XP menuju level berikutnya</span><span>{{ $progres->total_xp }} total XP</span></div>
+                <div class="bar-label"><span>{{ $level['sisa'] }} / {{ $level['perlu'] }} XP menuju level berikutnya</span><span>{{ $totalXp }} total XP</span></div>
             </div>
         </div>
     </div>
@@ -63,7 +63,7 @@
         </div>
     </div>
 
-    <div class="grid grid-2 mt">
+    <div class="grid grid-3 mt">
         <div class="card mini-card">
             <div class="mini-card-ikon">⏱️</div>
             <div>
@@ -79,6 +79,14 @@
                 <p>Lihat statistik dan topik yang perlu ditingkatkan.</p>
             </div>
             <a class="btn btn-outline btn-sm" href="{{ route('kemajuan.index') }}">Lihat</a>
+        </div>
+        <div class="card mini-card">
+            <div class="mini-card-ikon">🔁</div>
+            <div>
+                <h3>Pengulangan soal</h3>
+                <p>{{ $due > 0 ? $due . ' soal menunggu diulang.' : 'Tidak ada soal yang perlu diulang.' }}</p>
+            </div>
+            <a class="btn btn-outline btn-sm" href="{{ route('pengulangan.index') }}">Buka</a>
         </div>
     </div>
 @endsection

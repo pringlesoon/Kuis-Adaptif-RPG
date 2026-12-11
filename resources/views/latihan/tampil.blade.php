@@ -5,8 +5,6 @@
 @section('content')
     @php
         $pengguna = auth()->user();
-        $progresSidebar = $pengguna->progress;
-        $levelSidebar = $progresSidebar ? \App\Services\GameService::levelUntukXp($progresSidebar->total_xp) : ['level' => 1, 'perlu' => 200, 'sisa' => 0, 'persen' => 0];
         $benarSesi = $state['benar'] ?? 0;
         $ulangSesi = count($state['salah_ids'] ?? []);
     @endphp
@@ -16,10 +14,8 @@
             <p class="eyebrow">Latihan adaptif</p>
             <h1>{{ $topic?->nama ?? 'Pengulangan' }}</h1>
         </div>
-        <form method="POST" action="{{ route('latihan.keluar', $attempt) }}" onsubmit="return confirm('Keluar dari sesi ini? Progres sesi ini tidak tersimpan.');">
-            @csrf
-            <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--teal);">✕ Keluar</button>
-        </form>
+        <button type="button" class="btn btn-ghost btn-sm" style="color: var(--teal);"
+                onclick="document.getElementById('modal-keluar-latihan').hidden = false;">✕ Keluar</button>
     </div>
 
     <div class="latihan-wrap">
@@ -32,7 +28,7 @@
 
             <div class="card soal-card">
                 <p class="soal-instruksi">Pilih satu jawaban yang paling tepat</p>
-                <p class="soal-teks">{{ $soal->pertanyaan }}</p>
+                <p class="soal-teks">{!! \App\Services\GameService::teksSoalHtml($soal->pertanyaan) !!}</p>
 
                 @if(empty($state['feedback']))
                     <form method="POST" action="{{ route('latihan.jawab', $attempt) }}">
@@ -42,19 +38,19 @@
                                 @php $dimatikan = in_array($i, $state['opsi_dinonaktifkan'] ?? [], true); @endphp
                                 <button type="submit" name="pilihan" value="{{ $i }}" class="opt" {{ $dimatikan ? 'disabled' : '' }}>
                                     <span class="huruf">{{ chr(65 + $i) }}</span>
-                                    <span>{{ $opsi->teks }}</span>
+                                    <span>{!! \App\Services\GameService::teksSoalHtml($opsi->teks) !!}</span>
                                 </button>
                             @endforeach
                         </div>
                     </form>
 
                     @if(!empty($state['petunjuk_ditampilkan']))
-                        <div class="hint-box"><strong>💡 Petunjuk dibuka</strong>{{ $soal->petunjuk }}</div>
+                        <div class="hint-box"><strong>💡 Petunjuk dibuka</strong>{!! \App\Services\GameService::teksSoalHtml($soal->petunjuk) !!}</div>
                     @endif
 
                     <div class="soal-footer">
                         <span class="keterangan">{{ $benarSesi }} benar · {{ $ulangSesi }} perlu diulang</span>
-                        <span class="pill">Pilih opsi, lalu periksa jawaban</span>
+                        <span class="pill">Klik opsi untuk langsung menjawab</span>
                     </div>
                 @else
                     @php $fb = $state['feedback']; @endphp
@@ -69,7 +65,7 @@
                             @endphp
                             <div class="opt {{ $kelas }}">
                                 <span class="huruf">{{ chr(65 + $i) }}</span>
-                                <span>{{ $opsi->teks }}{{ $dimatikan ? ' (ditutup)' : '' }}</span>
+                                <span>{!! \App\Services\GameService::teksSoalHtml($opsi->teks) !!}{{ $dimatikan ? ' (ditutup)' : '' }}</span>
                             </div>
                         @endforeach
                     </div>
@@ -82,7 +78,7 @@
                                 Belum tepat · +0 XP
                             @endif
                         </div>
-                        {{ $fb['penjelasan'] }}
+                        {!! \App\Services\GameService::teksSoalHtml($fb['penjelasan']) !!}
                     </div>
 
                     <div class="soal-footer">
@@ -157,5 +153,19 @@
                 <div class="sesi-row"><span>XP diperoleh</span><b class="xp">{{ $state['xp'] ?? 0 }} XP</b></div>
             </div>
         </aside>
+    </div>
+
+    <div class="modal-overlay" id="modal-keluar-latihan" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-keluar-judul">
+            <h3 id="modal-keluar-judul">Keluar dari sesi ini?</h3>
+            <p class="sub">Sesi ini akan dibatalkan dan XP sesi ini tidak tersimpan. Soal yang sudah dijawab tetap tercatat untuk pengulangan.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-keluar-latihan').hidden = true;">Tetap di sini</button>
+                <form method="POST" action="{{ route('latihan.keluar', $attempt) }}" style="flex: 1; display: flex;">
+                    @csrf
+                    <button type="submit" class="btn btn-dark" style="flex: 1;">Ya, keluar</button>
+                </form>
+            </div>
+        </div>
     </div>
 @endsection
