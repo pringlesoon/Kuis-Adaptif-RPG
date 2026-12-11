@@ -3,68 +3,82 @@
 @section('title', 'Beranda')
 
 @section('content')
-    <div class="hero">
-        <div class="card hero-main">
-            <p class="muted" style="margin: 0;">{{ $tanggal }}</p>
-            <h1>{{ $sapaan }}, {{ explode(' ', $user->name)[0] }}! 👋</h1>
-            <p class="sub">Ruang petualanganmu — lanjutkan belajarmu hari ini.</p>
+    @php
+        $targetTopik = $lanjutTopik ?? $topics->first();
+        $tuntas = $topics->filter(fn($t) => count($t->misi_selesai) >= 3)->count();
+    @endphp
 
-            <div class="char-card">
-                <div class="avatar-box" style="background: {{ $karakter->warna_pakaian }}22;">{{ $karakter->avatar }}</div>
-                <div style="flex: 1; min-width: 0;">
-                    <div class="char-name">{{ $karakter->nama }} <span class="lvl-badge">Level {{ $level['level'] }}</span></div>
-                    <div class="char-class">{{ $karakter->namaKelas() }}</div>
-                    <div class="bar-track"><div class="bar-fill xp" style="width: {{ $level['persen'] }}%"></div></div>
-                    <div class="bar-label"><span>{{ $level['sisa'] }} / {{ $level['perlu'] }} XP</span><span>menuju Level {{ $level['level'] + 1 }}</span></div>
-                </div>
-            </div>
-
-            <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
-                <span class="streak-chip">🔥 {{ $progres->streak }} hari beruntun</span>
-                <span class="streak-chip" style="background: var(--teal-soft); color: #5eead4;">⭐ {{ $progres->total_xp }} total XP</span>
-                @if($progres->bank_waktu_menit > 0)
-                    <span class="streak-chip" style="background: var(--blue-soft); color: #7dd3fc;">⏱️ +{{ $progres->bank_waktu_menit }} menit bank waktu ujian</span>
-                @endif
-            </div>
+    <div class="hero-head">
+        <div>
+            <p class="eyebrow">Ruang petualanganmu</p>
+            <h1>Halo, {{ $karakter->nama }}! 👋</h1>
+            <p class="sub">Siap menambah pemahaman Struktur Data hari ini?</p>
         </div>
+        <div class="streak-card">
+            <b>🔥 {{ $progres->streak }} hari</b>
+            <span>Streak belajar</span>
+        </div>
+    </div>
 
-        <div class="hero-side">
-            @if($due > 0)
-                <div class="card">
-                    <h3>🔁 Ada {{ $due }} soal untuk diulang</h3>
-                    <p class="muted small">Soal yang pernah salah muncul lagi di sini. Jawab dengan benar supaya materinya benar-benar nempel.</p>
-                    <a class="btn btn-teal btn-block" href="{{ route('pengulangan.index') }}">Ulangi Sekarang</a>
-                </div>
-            @endif
-
-            <div class="card">
-                <h3>🧭 Lanjutkan</h3>
-                @if($lanjutTopik)
-                    <p class="muted small">{{ $lanjutTopik->nama }} — lanjutkan latihanmu di topik ini.</p>
-                    <a class="btn btn-primary btn-block" href="{{ route('topik.tampil', $lanjutTopik) }}">Lanjutkan</a>
-                @else
-                    <p class="muted small">Mulai dari Array — topik pertama struktur data.</p>
-                    <a class="btn btn-primary btn-block" href="{{ route('topik.index') }}">Mulai Belajar</a>
-                @endif
+    <div class="card mt">
+        <div class="char-card">
+            <div class="avatar-box" style="background: {{ $karakter->warna_pakaian }}22;">{{ $karakter->avatar }}</div>
+            <div style="flex: 1; min-width: 0;">
+                <div class="char-name">{{ $karakter->nama }}<span class="lvl-badge">⭐ Level {{ $level['level'] }}</span></div>
+                <div class="char-class">@include('partials.nama-kelas', ['kode' => $karakter->kelas]) · Petualang Struktur Data</div>
+                <div class="bar-track" style="margin-top: 10px;"><div class="bar-fill xp" style="width: {{ $level['persen'] }}%"></div></div>
+                <div class="bar-label"><span>{{ $level['sisa'] }} / {{ $level['perlu'] }} XP menuju level berikutnya</span><span>{{ $progres->total_xp }} total XP</span></div>
             </div>
         </div>
     </div>
 
-    <h2 class="mt">Delapan Topik</h2>
-    <div class="grid grid-2">
-        @foreach($topics as $topic)
-            <div class="card topik-card">
-                <div class="topik-head">
-                    <div class="topik-ikon">{{ $topic->ikon }}</div>
-                    <div>
-                        <h3 style="margin: 0;">{{ $topic->nama }}</h3>
-                        <span class="muted small">{{ $topic->questions_count }} soal · {{ count($topic->misi_selesai) }}/3 misi selesai</span>
-                    </div>
+    <div class="grid grid-2 mt">
+        <div class="card">
+            <p class="eyebrow">Mulai petualangan</p>
+            <div style="display: flex; gap: 14px; align-items: flex-start;">
+                <div style="flex: 1; min-width: 0;">
+                    <h2>{{ $lanjutTopik ? 'Lanjutkan ' . $targetTopik->nama : 'Mulai dari ' . $targetTopik->nama }}</h2>
+                    <p class="sub" style="margin: 0;">{{ $targetTopik->deskripsi }}</p>
                 </div>
-                <div class="bar-track"><div class="bar-fill teal" style="width: {{ $topic->persen }}%"></div></div>
-                <div class="bar-label"><span>{{ $topic->persen }}% dikuasai</span></div>
-                <a class="btn btn-block" href="{{ route('topik.tampil', $topic) }}">Buka Topik</a>
+                <div class="mini-card-ikon" style="background: var(--orange-soft);">{{ $targetTopik->ikon }}</div>
             </div>
-        @endforeach
+            <div style="border-top: 1px solid var(--track); margin-top: 18px; padding-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                @if($targetTopik->urutan === 1 && $targetTopik->persen == 0)
+                    <span class="pill pill-teal">🧩 Topik pertama</span>
+                @else
+                    <span class="pill pill-teal">{{ count($targetTopik->misi_selesai) }}/3 misi selesai</span>
+                @endif
+                <a class="btn btn-primary btn-sm" href="{{ route('topik.tampil', $targetTopik) }}">Mulai latihan →</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <p class="eyebrow">Target berikutnya</p>
+            <h2>Pilih topik belajar</h2>
+            <p class="sub" style="margin: 0;">Ada delapan topik yang bisa kamu pelajari secara bertahap.</p>
+            <div style="border-top: 1px solid var(--track); margin-top: 18px; padding-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <span class="pill pill-blue">{{ $tuntas }} / 8 topik tuntas</span>
+                <a class="btn btn-outline btn-sm" href="{{ route('topik.index') }}">Lihat topik →</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-2 mt">
+        <div class="card mini-card">
+            <div class="mini-card-ikon">⏱️</div>
+            <div>
+                <h3>Ujian berwaktu</h3>
+                <p>Uji pemahamanmu dengan batas waktu.</p>
+            </div>
+            <a class="btn btn-outline btn-sm" href="{{ route('ujian.index') }}">Buka</a>
+        </div>
+        <div class="card mini-card">
+            <div class="mini-card-ikon">📈</div>
+            <div>
+                <h3>Kemajuan belajar</h3>
+                <p>Lihat statistik dan topik yang perlu ditingkatkan.</p>
+            </div>
+            <a class="btn btn-outline btn-sm" href="{{ route('kemajuan.index') }}">Lihat</a>
+        </div>
     </div>
 @endsection

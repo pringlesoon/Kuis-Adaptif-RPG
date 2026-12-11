@@ -23,20 +23,13 @@
             <a href="{{ route('kemajuan.index') }}" class="{{ request()->routeIs('kemajuan.*') ? 'active' : '' }}">📈 Kemajuan</a>
         </nav>
         @auth
-            @php
-                $pengguna = auth()->user();
-                $progresChip = $pengguna->progress;
-                $levelChip = $progresChip ? \App\Services\GameService::levelUntukXp($progresChip->total_xp) : null;
-            @endphp
+            @php $pengguna = auth()->user(); @endphp
             <span class="user-chip">
                 @if($pengguna->character)
-                    <span class="avatar-mini" style="background: {{ $pengguna->character->warna_pakaian }}">{{ $pengguna->character->avatar }}</span>
+                    <span class="avatar-mini" style="background: {{ $pengguna->character->warna_pakaian }}33">{{ $pengguna->character->avatar }}</span>
                     <span>{{ $pengguna->character->nama }}</span>
                 @else
                     <span>{{ $pengguna->name }}</span>
-                @endif
-                @if($levelChip)
-                    <span class="xp-mini">⭐ Lv {{ $levelChip['level'] }} · {{ $progresChip->total_xp }} XP</span>
                 @endif
             </span>
         @endauth

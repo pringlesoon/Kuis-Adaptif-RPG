@@ -16,8 +16,10 @@
             <div class="auth-card">
                 <div class="auth-logo">
                     <div class="brand-logo">⚔️</div>
-                    <h1 style="margin-bottom: 0;">Kuis Adaptif RPG</h1>
-                    <p class="muted" style="margin: 4px 0 0;">Belajar struktur data sambil berpetualang</p>
+                    <div>
+                        <div class="brand-name">Kuis Adaptif RPG</div>
+                        <div class="brand-sub">Petualangan belajar Struktur Data</div>
+                    </div>
                 </div>
 
                 @if(session('sukses'))
@@ -26,20 +28,19 @@
                 @if(session('galat'))
                     <div class="alert alert-galat">{{ session('galat') }}</div>
                 @endif
-                @if($errors->any())
-                    <div class="alert alert-galat">
-                        <ul style="margin: 0; padding-left: 18px;">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
 
-                <div class="card">
-                    @yield('content')
-                </div>
+                @yield('content')
             </div>
+
+            <aside class="auth-side">
+                <span class="deco" style="width: 180px; height: 180px; top: -70px; right: -60px;"></span>
+                <span class="deco" style="width: 120px; height: 120px; bottom: -50px; left: -40px;"></span>
+                <div class="sparkles">✦&nbsp;&nbsp;✧&nbsp;&nbsp;✦</div>
+                <div class="auth-side-emoji">🧑🏻‍💻</div>
+                <span class="auth-side-chip">{ data: RPG }</span>
+                <h3>Belajar sambil naik level!</h3>
+                <p>Jawab soal, kumpulkan XP, dan taklukkan delapan topik Struktur Data.</p>
+            </aside>
         </div>
     </div>
 </main>

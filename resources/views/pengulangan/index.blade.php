@@ -3,8 +3,13 @@
 @section('title', 'Pengulangan Soal')
 
 @section('content')
-    <h1>🔁 Pengulangan Soal</h1>
-    <p class="sub">Soal yang pernah salah muncul lagi di sini. Jawab dengan benar supaya materinya benar-benar nempel (spaced repetition).</p>
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Spaced repetition</p>
+            <h1>🔁 Pengulangan Soal</h1>
+            <p class="sub">Soal yang pernah salah muncul lagi di sini. Jawab dengan benar supaya materinya benar-benar nempel.</p>
+        </div>
+    </div>
 
     @if($jumlah === 0)
         <div class="card kosong">
@@ -28,7 +33,7 @@
                 <div class="misi-row">
                     <div>
                         <strong>{{ $item->question->topic->nama }} · {{ $item->question->namaTingkat() }}</strong>
-                        <div class="muted small">{{ \Illuminate\Support\Str::limit($item->question->pertanyaan, 100) }}</div>
+                        <div class="muted small" style="margin-top: 4px;">{{ \Illuminate\Support\Str::limit($item->question->pertanyaan, 100) }}</div>
                     </div>
                 </div>
             @endforeach

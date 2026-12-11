@@ -3,21 +3,21 @@
 @section('title', $topic->nama)
 
 @section('content')
-    <p><a href="{{ route('topik.index') }}">← Semua topik</a></p>
+    <a class="back-link" href="{{ route('topik.index') }}">← Semua topik</a>
 
     <div class="card">
         <div class="topik-head">
-            <div class="topik-ikon">{{ $topic->ikon }}</div>
+            <div class="topik-ikon" style="background: var(--orange-soft);">{{ $topic->ikon }}</div>
             <div>
                 <h1 style="margin: 0;">{{ $topic->nama }}</h1>
-                <p class="muted" style="margin: 0;">{{ $topic->deskripsi }}</p>
+                <p class="sub" style="margin: 0;">{{ $topic->deskripsi }}</p>
             </div>
         </div>
-        <div class="bar-track" style="margin-top: 14px;"><div class="bar-fill teal" style="width: {{ $topic->persen }}%"></div></div>
+        <div class="bar-track" style="margin-top: 16px;"><div class="bar-fill" style="width: {{ $topic->persen }}%"></div></div>
         <div class="bar-label"><span>{{ $topic->persen }}% dikuasai</span><span>{{ $topic->questions->count() }} soal di bank</span></div>
     </div>
 
-    <h2 class="mt">Misi</h2>
+    <h2 class="mt-lg">Misi</h2>
     <p class="sub">Tiap misi berisi 10 soal latihan adaptif dengan 3 nyawa dan 3 skill.</p>
 
     <div class="grid">
@@ -32,7 +32,7 @@
                     @else
                         <span class="tag">🔒 Terkunci</span>
                     @endif
-                    <div class="muted small">{{ $mission->deskripsi }}</div>
+                    <div class="muted small" style="margin-top: 4px;">{{ $mission->deskripsi }}</div>
                 </div>
                 @if($mission->terbuka)
                     <form method="POST" action="{{ route('misi.mulai', $mission) }}">

@@ -3,41 +3,60 @@
 @section('title', 'Ujian Berwaktu')
 
 @section('content')
-    <h1>⏱️ Ujian Berwaktu</h1>
-    <p class="sub">Uji pemahamanmu tanpa bantuan — 8 soal, 1 soal dari tiap topik.</p>
-
-    @if($berlangsung)
-        <div class="alert alert-info">
-            Kamu punya ujian yang sedang berjalan. Lanjutkan dari tempat terakhir.
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Tantangan evaluasi</p>
+            <h1>Ujian berwaktu</h1>
+            <p class="sub">Uji pemahamanmu tanpa petunjuk dan tanpa penjelasan di tengah pengerjaan.</p>
         </div>
-        <a class="btn btn-primary btn-block" href="{{ route('ujian.tampil', $berlangsung) }}">Lanjutkan Ujian</a>
-    @else
+        <span class="pill pill-orange" style="margin-top: 8px;">⏱️ Mode ujian</span>
+    </div>
+
+    <div class="grid grid-2">
         <div class="card">
-            <h3>Aturan ujian</h3>
-            <ul>
-                <li><strong>8 soal</strong> — 1 soal acak dari tiap topik.</li>
-                <li><strong>8 menit</strong> — hitung mundur berjalan; waktu habis, ujian otomatis dikumpulkan.</li>
-                <li><strong>Tanpa penjelasan dan tanpa skill</strong> — tidak ada petunjuk, nyawa, atau waktu ekstra di dalam ujian.</li>
-                <li><strong>Soal salah masuk daftar pengulangan</strong> — bisa diulang lagi setelah ujian.</li>
-                <li><strong>Lulus bila nilai minimal 70</strong> — membuka lencana Lulus Ujian.</li>
-                @if($bank_waktu > 0)
-                    <li><strong>Bank waktumu: +{{ $bank_waktu }} menit</strong> — dari skill Waktu Ekstra yang dipakai saat latihan. Bank waktu dipakai otomatis di ujian ini.</li>
-                @endif
-            </ul>
+            <div style="font-size: 52px; line-height: 1.2;">📝</div>
+            <h2 style="margin-top: 12px;">Siap menghadapi tantangan?</h2>
+            <p class="muted" style="margin: 0;">Ujian ini mengambil soal dari delapan topik Struktur Data. Jawaban masih dapat diubah sebelum dikumpulkan.</p>
 
-            <form method="POST" action="{{ route('ujian.mulai') }}">
-                @csrf
-                <button type="submit" class="btn btn-primary btn-block">Mulai Ujian</button>
-            </form>
+            <div class="stat-ujian">
+                <div><b>8</b><span>Jumlah soal</span></div>
+                <div><b>8</b><span>Menit</span></div>
+                <div><b>A–D</b><span>Pilihan jawaban</span></div>
+            </div>
+
+            @if($bank_waktu > 0)
+                <p class="small muted">Bank waktumu: +{{ $bank_waktu }} menit — dari skill Waktu Ekstra yang dipakai saat latihan. Bank waktu dipakai otomatis di ujian ini.</p>
+            @endif
+
+            @if($berlangsung)
+                <div class="alert alert-info" style="margin-bottom: 16px;">Kamu punya ujian yang sedang berjalan. Lanjutkan dari tempat terakhir.</div>
+                <a class="btn btn-primary btn-block" href="{{ route('ujian.tampil', $berlangsung) }}">Lanjutkan Ujian →</a>
+            @else
+                <form method="POST" action="{{ route('ujian.mulai') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-primary btn-block">Mulai ujian →</button>
+                </form>
+            @endif
         </div>
-    @endif
 
-    <div class="card mt">
-        <h3>💡 Tips</h3>
-        <p class="muted" style="margin: 0;">
-            Selesaikan dulu latihan di tiap topik sebelum ujian — soal ujian diambil dari
-            bank soal yang sama. Kalau ada bank waktu dari skill Waktu Ekstra, pakai ujian
-            selagi bank waktumu masih ada.
-        </p>
+        <div class="card">
+            <h2>Aturan ujian</h2>
+            <div class="rule-row">
+                <div class="rule-ikon">⏳</div>
+                <div><div class="rule-nama">Perhatikan waktu</div><div class="rule-desc">Waktu berjalan setelah tombol mulai ditekan.</div></div>
+            </div>
+            <div class="rule-row">
+                <div class="rule-ikon">🚫</div>
+                <div><div class="rule-nama">Tanpa penjelasan</div><div class="rule-desc">Pembahasan tidak ditampilkan selama ujian berlangsung.</div></div>
+            </div>
+            <div class="rule-row">
+                <div class="rule-ikon">📝</div>
+                <div><div class="rule-nama">Soal salah masuk pengulangan</div><div class="rule-desc">Soal yang salah bisa diulang lagi setelah ujian.</div></div>
+            </div>
+            <div class="rule-row">
+                <div class="rule-ikon">📨</div>
+                <div><div class="rule-nama">Kumpulkan jawaban</div><div class="rule-desc">Ujian dikumpulkan otomatis saat waktu habis.</div></div>
+            </div>
+        </div>
     </div>
 @endsection
