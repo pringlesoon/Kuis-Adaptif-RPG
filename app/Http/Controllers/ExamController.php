@@ -259,7 +259,7 @@ class ExamController extends Controller
 
     private function pastikanMilikSendiri(Attempt $attempt): void
     {
-        if ($attempt->user_id !== auth()->id()) {
+        if ($attempt->user_id !== Auth::id()) {
             abort(403, 'Sesi ini bukan milikmu.');
         }
     }

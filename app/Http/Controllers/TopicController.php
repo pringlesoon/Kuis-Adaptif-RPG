@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Topic;
 use App\Services\GameService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class TopicController extends Controller
@@ -11,7 +12,7 @@ class TopicController extends Controller
     /** F4 — Daftar 8 topik beserta progresnya. */
     public function index(): View
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         $topics = Topic::withCount('questions')->orderBy('urutan')->get()->map(function (Topic $topic) use ($user) {
             $topic->persen = GameService::persenTopik($user, $topic);
@@ -26,7 +27,7 @@ class TopicController extends Controller
     /** F4 — Detail satu topik: 3 misi dengan status terkunci/terbuka. */
     public function tampil(Topic $topic): View
     {
-        $user = auth()->user();
+        $user = Auth::user();
         $topic->load(['missions', 'questions']);
         $topic->persen = GameService::persenTopik($user, $topic);
 

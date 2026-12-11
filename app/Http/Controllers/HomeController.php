@@ -35,7 +35,7 @@ class HomeController extends Controller
             ->latest()
             ->first();
 
-        $lanjutTopik = $terakhir?->mission?->topic;
+        $lanjutTopik = $topics->firstWhere('id', $terakhir?->mission?->topic_id);
 
         return view('beranda', [
             'user' => $user,

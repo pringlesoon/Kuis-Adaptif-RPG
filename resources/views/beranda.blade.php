@@ -5,7 +5,7 @@
 @section('content')
     @php
         $targetTopik = $lanjutTopik ?? $topics->first();
-        $tuntas = $topics->filter(fn($t) => count($t->misi_selesai) >= 3)->count();
+        $tuntas = $topics->filter(fn($t) => count($t->misi_selesai ?? []) >= 3)->count();
     @endphp
 
     <div class="hero-head">
@@ -46,7 +46,7 @@
                 @if($targetTopik->urutan === 1 && $targetTopik->persen == 0)
                     <span class="pill pill-teal">🧩 Topik pertama</span>
                 @else
-                    <span class="pill pill-teal">{{ count($targetTopik->misi_selesai) }}/3 misi selesai</span>
+                    <span class="pill pill-teal">{{ count($targetTopik->misi_selesai ?? []) }}/3 misi selesai</span>
                 @endif
                 <a class="btn btn-primary btn-sm" href="{{ route('topik.tampil', $targetTopik) }}">Mulai latihan →</a>
             </div>
