@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'karakter' => PastikanKarakter::class,
         ]);
+        // Rute masuk bernama 'masuk', bukan 'login' (bawaan Laravel),
+        // jadi tamu yang membuka rute auth harus diarahkan ke /masuk.
+        $middleware->redirectGuestsTo(fn () => route('masuk'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

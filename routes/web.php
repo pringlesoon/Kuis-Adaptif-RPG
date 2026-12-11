@@ -5,6 +5,7 @@ use App\Http\Controllers\CharacterController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PracticeController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TopicController;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | F1 Daftar & masuk, F2 Buat karakter, F3 Beranda, F4 Pilih topik,
 | F5 Latihan adaptif, F6 Ujian berwaktu, F7 Hasil & naik level,
-| F8 Kemajuan & profil. Semua label memakai bahasa Indonesia.
+| F8 Kemajuan & profil (halaman terpisah). Semua label memakai bahasa Indonesia.
 */
 
 Route::get('/', function () {
@@ -80,7 +81,8 @@ Route::middleware('auth')->group(function () {
         // F7 — Hasil & naik level.
         Route::get('/hasil/{attempt}', [PracticeController::class, 'hasil'])->name('hasil.tampil');
 
-        // F8 — Kemajuan & profil.
+        // F8 — Kemajuan dan Profil, halaman terpisah.
         Route::get('/kemajuan', [ProgressController::class, 'index'])->name('kemajuan.index');
+        Route::get('/profil', [ProfileController::class, 'index'])->name('profil.index');
     });
 });

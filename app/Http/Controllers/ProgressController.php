@@ -10,13 +10,11 @@ use Illuminate\View\View;
 
 class ProgressController extends Controller
 {
-    /** F8 — Kemajuan & profil: statistik per topik, lencana, streak. */
+    /** F8 — Kemajuan saja: statistik per topik dan lencana. Profil pindah ke ProfileController. */
     public function index(): View
     {
         $user = Auth::user();
         $progres = GameService::pastikanProgres($user);
-        $totalXp = GameService::totalXp($user);
-        $level = GameService::levelUntukXp($totalXp);
 
         $topics = Topic::withCount('questions')->orderBy('urutan')->get()->map(function (Topic $topic) use ($user) {
             $data = GameService::progresTopik($user, $topic);
@@ -38,10 +36,7 @@ class ProgressController extends Controller
 
         return view('kemajuan.index', [
             'user' => $user,
-            'karakter' => $user->character,
             'progres' => $progres,
-            'totalXp' => $totalXp,
-            'level' => $level,
             'topics' => $topics,
             'semuaLencana' => $semuaLencana,
             'dimiliki' => $dimiliki,
