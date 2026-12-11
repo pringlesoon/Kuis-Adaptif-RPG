@@ -2,7 +2,7 @@
 
 Aplikasi web **Kuis Adaptif Berbasis RPG untuk Pembelajaran Struktur Data** — Proyek Akhir mata kuliah Pengajaran Berbantuan Komputer (PBK), Zhambov Group, Teknik Informatika Universitas YARSI. Dibangun dengan **Laravel 12 + MySQL** (sesuai proposal mini BAB III 3.3).
 
-> Prototipe HTML awal (`Kuis Adaptif RPG.html`, 125 KB) tetap tersimpan di repo ini sebagai arsip — aplikasi Laravel di bawah ini adalah hasil penyesuaian sistem sesuai proposal. Tampilan mengikuti desain Figma kelompok (tema terang peach, font Nunito, aksen teal dan oranye).
+
 
 ## Fitur (sesuai proposal Tabel 4.1)
 
