@@ -6,12 +6,15 @@ $deskripsiKelas = [
 ];
 $ikonKelas = ['ksatria' => 'pedang', 'penyihir' => 'tongkat', 'penjaga' => 'daun'];
 $warnaKelas = ['ksatria' => ['#F97316', '#FFEDD5'], 'penyihir' => ['#A855F7', '#F3E8FF'], 'penjaga' => ['#0E7C7B', '#E6F6F5']];
+// Nama kelas lengkap ala prototipe, hanya untuk tampilan di form ini.
+// Nilai yang disimpan di DB tetap ksatria/penyihir/penjaga.
+$namaKelasLengkap = ['ksatria' => 'Ksatria Array', 'penyihir' => 'Penyihir Pointer', 'penjaga' => 'Penjaga Tree'];
 @endphp
 
 <div class="field">
     <label for="nama">Nama karakter</label>
     <input id="nama" type="text" name="nama" value="{{ old('nama', $karakter->nama ?? '') }}" maxlength="50" placeholder="Misalnya: Bima" required>
-    <p class="hint-text">Nama masih bisa diubah lagi di Profil.</p>
+    <p class="hint-text"><span id="k-counter">{{ mb_strlen(old('nama', $karakter->nama ?? '')) }}</span>/50 karakter. Nama masih bisa diubah lagi di Profil.</p>
 </div>
 
 <h3 style="font-size:15px; margin-bottom:10px;">Pilih avatar</h3>
@@ -32,7 +35,7 @@ $warnaKelas = ['ksatria' => ['#F97316', '#FFEDD5'], 'penyihir' => ['#A855F7', '#
             <input type="radio" name="kelas" value="{{ $kode }}"
                 {{ old('kelas', $karakter->kelas ?? 'ksatria') === $kode ? 'checked' : '' }} required>
             <span class="class-ic" style="background:{{ $warnaKelas[$kode][1] ?? '#FFEDD5' }}; color:{{ $warnaKelas[$kode][0] ?? '#F97316' }};">@include('partials.ikon', ['nama' => $ikonKelas[$kode] ?? 'pedang', 'ukuran' => 24])</span>
-            <h3>{{ $namaKelas }}</h3>
+            <h3>{{ $namaKelasLengkap[$kode] ?? $namaKelas }}</h3>
             <p>{{ $deskripsiKelas[$kode] ?? '' }}</p>
         </label>
     @endforeach
@@ -90,7 +93,18 @@ $warnaKelas = ['ksatria' => ['#F97316', '#FFEDD5'], 'penyihir' => ['#A855F7', '#
             + ekstra + aksesoris + '</svg>';
     }
 
+    // Nama kelas lengkap ala prototipe (hanya tampilan; nilai yang
+    // disimpan tetap ksatria/penyihir/penjaga).
+    var NAMA_KELAS = {
+        ksatria: 'Ksatria Array',
+        penyihir: 'Penyihir Pointer',
+        penjaga: 'Penjaga Tree'
+    };
+    // Level pengguna saat ini, dihitung server dari total XP via GameService.
+    var LEVEL_SAAT_INI = {{ (int) ($level ?? 1) }};
+
     var namaInput = document.getElementById('nama');
+    var counterNama = document.getElementById('k-counter');
     var prevNama = document.getElementById('preview-nama');
     var prevKelas = document.getElementById('preview-kelas');
     var prevAvatar = document.getElementById('preview-avatar');
@@ -102,27 +116,34 @@ $warnaKelas = ['ksatria' => ['#F97316', '#FFEDD5'], 'penyihir' => ['#A855F7', '#
         var r = list.filter(function (x) { return x.checked; })[0];
         return r ? r.value : null;
     }
-    function renderPreview() {
+    // Cerminan updatePreview() prototipe: setiap perubahan pilihan atau
+    // ketikan nama langsung menggambar ulang kotak preview kiri
+    // (gambar orang, nama, subtitle kelas + level, warna baju).
+    function updatePreview() {
         var idx = Math.max(0, avatarRadios.indexOf(avatarRadios.filter(function (x) { return x.checked; })[0]));
         var warna = terpilih(warnaRadios) || '#F97316';
-        var kelas = terpilih(kelasRadios) || 'ksatria';
+        var kelas = terpilih(kelasRadios);
         if (prevAvatar) prevAvatar.innerHTML = avatarSVG(idx, warna, kelas, 120);
+        if (namaInput) {
+            var nama = namaInput.value.trim();
+            prevNama.textContent = nama || 'Karakter Kamu';
+            if (counterNama) counterNama.textContent = String(namaInput.value.length);
+        }
+        if (prevKelas) {
+            prevKelas.textContent = (kelas && NAMA_KELAS[kelas])
+                ? NAMA_KELAS[kelas] + ' • Level ' + LEVEL_SAAT_INI
+                : 'Pilih kelas dulu yuk';
+        }
         document.querySelectorAll('.pick-card').forEach(function (card) {
             var svgBox = card.querySelector('.pick-svg');
             var v = parseInt(card.getAttribute('data-varian') || '0', 10);
             if (svgBox) svgBox.innerHTML = avatarSVG(v, warna, kelas, 74);
         });
     }
-    if (namaInput) namaInput.addEventListener('input', function () {
-        prevNama.textContent = namaInput.value.trim() || 'Karakter Kamu';
-    });
-    kelasRadios.forEach(function (r) {
-        r.addEventListener('change', function () {
-            var h3 = r.closest('label').querySelector('h3');
-            if (h3 && prevKelas) prevKelas.textContent = h3.textContent;
-            renderPreview();
-        });
-    });
-    avatarRadios.forEach(function (r) { r.addEventListener('change', renderPreview); });
-    warnaRadios.forEach(function (r) { r.addEventListener('change', renderPreview); });
+    if (namaInput) namaInput.addEventListener('input', updatePreview);
+    avatarRadios.forEach(function (r) { r.addEventListener('change', updatePreview); });
+    kelasRadios.forEach(function (r) { r.addEventListener('change', updatePreview); });
+    warnaRadios.forEach(function (r) { r.addEventListener('change', updatePreview); });
+    updatePreview();
 })();
+</script>

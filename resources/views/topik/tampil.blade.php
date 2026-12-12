@@ -9,7 +9,7 @@
             <p style="color:var(--gray);">{{ $topic->deskripsi }}</p>
         </div>
     </div>
-    <p style="margin-top:14px;">{{ $topic->questions_count }} soal · Penguasaan kamu {{ $persen }}%</p>
+    <p style="margin-top:14px;">5 soal · Penguasaan kamu {{ $persen }}%</p>
     <div class="bar teal"><div style="width:{{ $persen }}%"></div></div>
     @if ($jumlahUlang > 0)
         <p class="notice-info" style="margin-top:14px;margin-bottom:0;">Ada {{ $jumlahUlang }} soal dari topik ini yang perlu diulang.</p>

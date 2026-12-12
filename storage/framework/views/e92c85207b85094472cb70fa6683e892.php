@@ -12,7 +12,7 @@
             </div>
             <h3><?php echo e($t->nama); ?></h3>
             <p class="desc"><?php echo e($t->deskripsi); ?></p>
-            <p style="color:var(--gray);font-size:13.5px;"><?php echo e($t->questions_count); ?> soal · Penguasaan <?php echo e($t->persen); ?>%</p>
+            <p style="color:var(--gray);font-size:13.5px;">Penguasaan <?php echo e($t->persen); ?>%</p>
             <div class="bar teal"><div style="width:<?php echo e($t->persen); ?>%"></div></div>
             <a class="btn btn-topic" href="<?php echo e(route('topik.tampil', $t)); ?>" style="margin-top:4px;">Buka Topik</a>
         </div>

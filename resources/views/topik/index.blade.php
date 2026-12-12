@@ -14,7 +14,7 @@
             </div>
             <h3>{{ $t->nama }}</h3>
             <p class="desc">{{ $t->deskripsi }}</p>
-            <p style="color:var(--gray);font-size:13.5px;">{{ $t->questions_count }} soal · Penguasaan {{ $t->persen }}%</p>
+            <p style="color:var(--gray);font-size:13.5px;">Penguasaan {{ $t->persen }}%</p>
             <div class="bar teal"><div style="width:{{ $t->persen }}%"></div></div>
             <a class="btn btn-topic" href="{{ route('topik.tampil', $t) }}" style="margin-top:4px;">Buka Topik</a>
         </div>

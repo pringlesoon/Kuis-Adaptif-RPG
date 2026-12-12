@@ -73,18 +73,4 @@
     </div>
 </div>
 
-<h2 class="section-title">Pilih Topik</h2>
-<div class="topic-grid">
-    @foreach ($topik as $t)
-        <div class="kartu topic-card">
-            <div class="topic-top">
-                <span class="topic-ic" style="background:{{ $t->latar }}; color:{{ $t->warna }};">@include('partials.ikon', ['nama' => $t->ikon ?? 'topik', 'ukuran' => 26])</span>
-            </div>
-            <h3>{{ $t->nama }}</h3>
-            <p class="desc">{{ $t->deskripsi }}</p>
-            <p style="color:var(--gray);font-size:13.5px;">{{ $t->questions_count }} soal</p>
-            <a class="btn btn-topic" href="{{ route('topik.tampil', $t) }}">Buka Topik</a>
-        </div>
-    @endforeach
-</div>
 @endsection
